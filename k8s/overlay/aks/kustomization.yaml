@@ -1,0 +1,17 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ../../base
+images:
+  - name: ghcr.io/rijojohn85/entra-expiry
+    newTag: dev
+
+patches:
+  - target:
+      kind: ServiceAccount
+      name: entra-expiry-scanner
+    patch: |-
+      - op: add
+        path: /metadata/annotations
+        value:
+          azure.workload.identity/client-id: "a67d7efa-7b6b-49c6-9c64-9e94a767d9f8"
