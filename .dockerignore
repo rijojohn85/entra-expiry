@@ -1,0 +1,14 @@
+# Keep secrets and local files out of the build context.
+# .state holds fixture certificates and keys, so it must never reach the image.
+.state/
+.env
+
+# Version control and local tooling
+.git/
+.gitignore
+.remember/
+hack/
+
+# Docs and build output
+*.md
+dist/

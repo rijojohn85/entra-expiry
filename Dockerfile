@@ -1,9 +1,18 @@
-FROM golang:1.27-alpine3.22 AS build
-WORKDIR /app
-COPY . .
-RUN CGO_ENABLED=0 go build  -o entra-expiry .
+FROM golang:1.27.4-alpine3.23 AS build
+WORKDIR /src
 
-FROM alpine:3.22
+COPY go.mod go.sum ./
+RUN go mod download
+
+COPY . .
+RUN CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /out/entra-expiry .
+
+FROM alpine:3.23
+RUN adduser -D -u 10001 app
 WORKDIR /app
-COPY --from=build /app/entra-expiry .
+COPY --from=build /out/entra-expiry .
+COPY config.yaml .
+USER app
+
+EXPOSE 8081
 CMD ["./entra-expiry", "serve"]
