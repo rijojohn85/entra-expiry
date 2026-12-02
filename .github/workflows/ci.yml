@@ -52,3 +52,28 @@ jobs:
           push: true
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
+
+  deploy:
+    needs: image
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write # lets azure/login fetch the OIDC token
+      contents: read
+    steps:
+      - uses: azure/login@v3
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+      - uses: azure/aks-set-context@v5
+        with:
+          resource-group: rijo-expiry-scanner-rg
+          cluster-name: entra-expiry-aks
+          use-kubelogin: "true"
+      - name: Roll out the new image
+        run: |
+          # same tag the image job pushed (metadata-action: type=sha, 7 chars)
+          IMAGE="ghcr.io/rijojohn85/entra-expiry:sha-${GITHUB_SHA::7}"
+          kubectl -n expiry-scanner set image deployment/entra-expiry entra-expiry="$IMAGE"
+          kubectl -n expiry-scanner rollout status deployment/entra-expiry --timeout=180s
