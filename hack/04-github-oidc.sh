@@ -12,7 +12,11 @@ NAMESPACE="expiry-scanner"
 APP_NAME="entra-expiry-github-deploy"
 FIC_NAME="github-main"
 REPO="rijojohn85/entra-expiry"
-SUBJECT="repo:$REPO:ref:refs/heads/main"
+# This repo uses GitHub's "immutable" OIDC subject, which adds the numeric owner
+# and repo IDs. Azure compares the text exactly, so it must match what GitHub sends.
+# To re-check: gh api repos/$REPO/actions/oidc/customization/sub --jq .sub_claim_prefix
+SUBJECT_PREFIX="repo:rijojohn85@9282678/entra-expiry@1469695056"
+SUBJECT="$SUBJECT_PREFIX:ref:refs/heads/main"
 
 REPO_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 STATE_DIR="$REPO_ROOT/.state"
