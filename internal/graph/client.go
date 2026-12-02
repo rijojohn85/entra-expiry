@@ -69,7 +69,7 @@ func (c *GraphClient) doRequest(req *http.Request) (*http.Response, error) {
 }
 
 func readResponseBody(resp *http.Response) string {
-	defer resp.Body.Close()
+	defer func() { _ = resp.Body.Close() }()
 	body, _ := io.ReadAll(resp.Body)
 	return string(body)
 }
@@ -115,7 +115,7 @@ func (c *GraphClient) getPage(ctx context.Context, url string) (ApplicationsPage
 	if err != nil {
 		return page, err
 	}
-	defer res.Body.Close()
+	defer func() { _ = res.Body.Close() }()
 	if err := json.NewDecoder(res.Body).Decode(&page); err != nil {
 		return page, fmt.Errorf("decode page %q: %w", url, err)
 	}

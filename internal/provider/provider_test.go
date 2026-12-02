@@ -88,7 +88,7 @@ func TestGraphProviderListApplications(t *testing.T) {
 				t.Errorf("query missing credential $select: %q", r.URL.RawQuery)
 			}
 			// shape copied from the live tenant scan output
-			fmt.Fprint(w, `{
+			_, _ = fmt.Fprint(w, `{
 				"value": [
 					{"appId":"app-c","displayName":"fx-c-expiring-cert",
 					 "passwordCredentials":null,
@@ -100,7 +100,7 @@ func TestGraphProviderListApplications(t *testing.T) {
 				"@odata.nextLink": "`+srv.URL+`/page2?`+"$skiptoken=x"+`"}`)
 			return
 		}
-		fmt.Fprint(w, `{"value":[{"appId":"app-e","displayName":"fx-e-healthy","passwordCredentials":[{"keyId":"pw-e","endDateTime":"2027-06-12T05:25:15Z"}],"keyCredentials":null}]}`)
+		_, _ = fmt.Fprint(w, `{"value":[{"appId":"app-e","displayName":"fx-e-healthy","passwordCredentials":[{"keyId":"pw-e","endDateTime":"2027-06-12T05:25:15Z"}],"keyCredentials":null}]}`)
 	}))
 	defer srv.Close()
 

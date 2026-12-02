@@ -38,7 +38,9 @@ func TestReportClassifiesCredentialStatuses(t *testing.T) {
 	}
 
 	var buf bytes.Buffer
-	NewReport(apps, 30, &buf).Generate()
+	if err := NewReport(apps, 30, &buf).Generate(); err != nil {
+		t.Fatal(err)
+	}
 	out := buf.String()
 
 	lower := strings.ToLower(out)
@@ -172,7 +174,9 @@ func TestReportRespectsDaysWindow(t *testing.T) {
 	}
 
 	var buf bytes.Buffer
-	NewReport(apps, 30, &buf).Generate()
+	if err := NewReport(apps, 30, &buf).Generate(); err != nil {
+		t.Fatal(err)
+	}
 	out := buf.String()
 
 	for _, line := range strings.Split(out, "\n") {
