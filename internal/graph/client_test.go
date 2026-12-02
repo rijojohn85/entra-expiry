@@ -71,7 +71,7 @@ func TestGetRetryAfter(t *testing.T) {
 func TestDoRequestNonOKReturnsAPIError(t *testing.T) {
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(http.StatusForbidden)
-		fmt.Fprint(w, `{"error":{"code":"Authorization_RequestDenied","message":"insufficient privileges"}}`)
+		_, _ = fmt.Fprint(w, `{"error":{"code":"Authorization_RequestDenied","message":"insufficient privileges"}}`)
 	}))
 	defer srv.Close()
 
@@ -125,13 +125,13 @@ func TestDoRequestWithPagingMultiPage(t *testing.T) {
 		switch hits {
 		case 1:
 			// nextLink must be followed verbatim, query params intact
-			fmt.Fprintf(w, `{"value":[{"appId":"app-1","displayName":"a"}],"@odata.nextLink":%q}`,
+			_, _ = fmt.Fprintf(w, `{"value":[{"appId":"app-1","displayName":"a"}],"@odata.nextLink":%q}`,
 				srv.URL+"/v1.0/applications?$select=displayName&$top=999&$skiptoken=abc")
 		case 2:
 			if r.URL.RawQuery != "$select=displayName&$top=999&$skiptoken=abc" {
 				t.Errorf("page 2 raw query = %q, want nextLink params preserved", r.URL.RawQuery)
 			}
-			fmt.Fprint(w, `{"value":[{"appId":"app-2","displayName":"b"}]}`)
+			_, _ = fmt.Fprint(w, `{"value":[{"appId":"app-2","displayName":"b"}]}`)
 		default:
 			t.Errorf("unexpected request %d — paging loop did not stop", hits)
 		}
@@ -154,7 +154,7 @@ func TestDoRequestWithPagingMultiPage(t *testing.T) {
 func TestDoRequestWithPagingNullCredentials(t *testing.T) {
 	// Graph sends explicit nulls for credential collections on credential-less apps
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		fmt.Fprint(w, `{"value":[{"appId":"app-1","displayName":"nocreds","passwordCredentials":null,"keyCredentials":null}]}`)
+		_, _ = fmt.Fprint(w, `{"value":[{"appId":"app-1","displayName":"nocreds","passwordCredentials":null,"keyCredentials":null}]}`)
 	}))
 	defer srv.Close()
 
@@ -175,7 +175,7 @@ func TestDecodeFractionalSeconds(t *testing.T) {
 	// real Graph timestamps carry 7-digit fractions (jopackblr from the live tenant)
 	body := `{"value":[{"appId":"x","displayName":"jopackblr","passwordCredentials":[{"keyId":"k","endDateTime":"2022-06-03T22:42:00.7023813Z"}]}]}`
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		fmt.Fprint(w, body)
+		_, _ = fmt.Fprint(w, body)
 	}))
 	defer srv.Close()
 
@@ -196,7 +196,7 @@ func TestDoRequestWithPagingStatusError(t *testing.T) {
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		hits++
 		w.WriteHeader(http.StatusUnauthorized)
-		fmt.Fprint(w, `{"error":{"code":"InvalidAuthenticationToken"}}`)
+		_, _ = fmt.Fprint(w, `{"error":{"code":"InvalidAuthenticationToken"}}`)
 	}))
 	defer srv.Close()
 

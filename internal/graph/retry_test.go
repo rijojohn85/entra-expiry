@@ -27,7 +27,7 @@ func statusScript(t *testing.T, statuses ...int) (*httptest.Server, *atomic.Int6
 			w.Header().Set("Retry-After", "1") // capped by test MaxDelay, fast
 		}
 		w.WriteHeader(code)
-		fmt.Fprint(w, `{"error":{"code":"scripted"}}`)
+		_, _ = fmt.Fprint(w, `{"error":{"code":"scripted"}}`)
 	}))
 	t.Cleanup(srv.Close)
 	return srv, &hits

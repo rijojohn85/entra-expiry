@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"io"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -171,7 +172,7 @@ func TestServeOnLocalHTTPServer(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer resp.Body.Close()
+	defer closeBody(resp.Body)
 	if resp.StatusCode != http.StatusOK {
 		t.Errorf("healthz status = %d, want 200", resp.StatusCode)
 	}
@@ -180,7 +181,7 @@ func TestServeOnLocalHTTPServer(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer resp.Body.Close()
+	defer closeBody(resp.Body)
 	var summary report.Summary
 	if err := json.NewDecoder(resp.Body).Decode(&summary); err != nil {
 		t.Fatalf("metrics body is not valid JSON: %v", err)
@@ -189,3 +190,7 @@ func TestServeOnLocalHTTPServer(t *testing.T) {
 		t.Errorf("total = %d, want 3", summary.Total)
 	}
 }
+
+// closeBody takes the body as an argument so each defer closes the body it was
+// registered for, even when resp is reassigned later in the test.
+func closeBody(c io.Closer) { _ = c.Close() }

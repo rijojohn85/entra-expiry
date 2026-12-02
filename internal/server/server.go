@@ -79,7 +79,7 @@ func (s *Server) Run(ctx context.Context) error {
 
 func (s *Server) healthz(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(http.StatusOK)
-	w.Write([]byte("ok"))
+	_, _ = w.Write([]byte("ok"))
 }
 
 func (s *Server) metrics(w http.ResponseWriter, r *http.Request) {
