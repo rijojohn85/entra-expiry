@@ -61,7 +61,6 @@ k8s/base/            Kubernetes manifests (namespace, service account, deploymen
 k8s/overlay/aks/     Settings that are specific to our AKS cluster
 hack/                Shell scripts that create the Azure side (cluster, identities, test data)
 .github/workflows/   CI/CD pipeline (test, build image, deploy)
-PLAN.md              The original build plan. Some details have since changed; the docs here are current.
 ```
 
 ## Ground rules
